@@ -9,3 +9,17 @@
 # https://docs.deno.com/runtime/reference/cli/coverage/
 coverage/
 *.lcov
+
+# Frontend build and local environment
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Editor and OS artifacts
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.tsbuildinfo

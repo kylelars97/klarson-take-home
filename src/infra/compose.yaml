@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: aircraft_maintenance
+      POSTGRES_USER: maintenance_admin
+      POSTGRES_PASSWORD: maintenance_admin_demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maintenance_admin -d aircraft_maintenance"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ../..
+      dockerfile: src/infra/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://maintenance_app:maintenance_app_demo@postgres:5432/aircraft_maintenance
+      MIGRATION_DATABASE_URL: postgres://maintenance_admin:maintenance_admin_demo@postgres:5432/aircraft_maintenance
+      PORT: "8000"
+      LOG_LEVEL: INFO
+      CLIENT_DIR: /app/dist/client
+    ports:
+      - "8000:8000"
+    command:
+      - /bin/sh
+      - -c
+      - deno task migrate && deno task db:seed && deno task start
+
+volumes:
+  postgres-data:
