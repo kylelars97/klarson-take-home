@@ -3,7 +3,8 @@
 A demo operations app for reporting, triaging, scheduling, repairing, and auditing aircraft
 maintenance issues. Any unresolved high-severity issue grounds its aircraft.
 
-Built with [Oh My Pi](https://omp.sh/) as the harness with Kimi K3.1 Pro (for repo set up and planning) and Deepseek v4.1 Flash v1017 (for implementation) as the models served by Ollama.
+Built with [Oh My Pi](https://omp.sh/) as the harness with Kimi K3.1 Pro (for repo set up and
+planning) and Deepseek v4.1 Flash v1017 (for implementation) as the models served by Ollama.
 
 ## Quick start
 

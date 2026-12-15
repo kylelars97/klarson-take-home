@@ -123,4 +123,5 @@ assigned. People administration is manager-only in the UI.
 
 - Add real authentication and directory roles.
 - Add automated scheduling capability, conflict warnings, notifications, and real-time updates.
-- Add attachments, parts inventory, parts tracking, reporting, and browser-level end-to-end and accessibility tests.
+- Add attachments, parts inventory, parts tracking, reporting, and browser-level end-to-end and
+  accessibility tests.
