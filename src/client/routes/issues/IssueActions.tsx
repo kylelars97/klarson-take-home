@@ -22,13 +22,19 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog.tsx";
 type ActionKind = "start" | "cancel" | "reopen" | "resolve";
 
 export function IssueActions(
-  { issue, personId, draftSummary }: { issue: IssueDto; personId: string; draftSummary: string },
+  {
+    issue,
+    personId,
+    draftSummary,
+    hasDraft,
+  }: { issue: IssueDto; personId: string; draftSummary: string; hasDraft: boolean },
 ) {
   const { actingRole } = useProfile();
   const queryClient = useQueryClient();
   const [action, setAction] = useState<ActionKind | null>(null);
   const [reason, setReason] = useState("");
   const [summary, setSummary] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
 
   const startAllowed = canStartIssue(actingRole, personId, issue);
   const resolveAllowed = canResolveIssue(actingRole, issue);
@@ -52,16 +58,36 @@ export function IssueActions(
 
   function open(kind: ActionKind) {
     mutation.reset();
+    setFormError(null);
+    setReason("");
     if (kind === "resolve") setSummary(draftSummary);
     setAction(kind);
   }
 
+  function closeAction() {
+    setAction(null);
+    setFormError(null);
+  }
+
+  function confirmAction() {
+    if (!action) return;
+    if (action === "cancel" && !reason.trim()) {
+      setFormError("Cancellation reason is required.");
+      return;
+    }
+    if (action === "resolve" && !hasDraft) {
+      setFormError("A draft service record is required before resolving.");
+      return;
+    }
+    if (action === "resolve" && !summary.trim()) {
+      setFormError("Work summary is required.");
+      return;
+    }
+    setFormError(null);
+    mutation.mutate(action);
+  }
+
   const config = action ? dialogConfig(action) : null;
-  const canSubmit = action === "cancel"
-    ? reason.trim().length > 0
-    : action === "resolve"
-    ? summary.trim().length > 0
-    : true;
 
   return (
     <SectionCard
@@ -128,12 +154,9 @@ export function IssueActions(
             confirmLabel={config.confirmLabel}
             tone={config.tone}
             pending={mutation.isPending}
-            confirmDisabled={!canSubmit}
             error={mutation.isError ? errorMessage(mutation.error) : null}
-            onCancel={() => setAction(null)}
-            onConfirm={() => {
-              if (action) mutation.mutate(action);
-            }}
+            onCancel={closeAction}
+            onConfirm={confirmAction}
           >
             {action === "cancel"
               ? (
@@ -141,7 +164,10 @@ export function IssueActions(
                   <Textarea
                     id="cancel-reason"
                     value={reason}
-                    onChange={(event) => setReason(event.target.value)}
+                    onChange={(event) => {
+                      setReason(event.target.value);
+                      setFormError(null);
+                    }}
                     placeholder="Why is this issue being cancelled?"
                     maxLength={500}
                   />
@@ -159,7 +185,10 @@ export function IssueActions(
                   <Textarea
                     id="resolve-summary"
                     value={summary}
-                    onChange={(event) => setSummary(event.target.value)}
+                    onChange={(event) => {
+                      setSummary(event.target.value);
+                      setFormError(null);
+                    }}
                     placeholder="Describe the completed repair work."
                     maxLength={500}
                   />
@@ -181,11 +210,11 @@ export function IssueActions(
                 </p>
               )
               : null}
-            {!canSubmit
+            {formError
               ? (
-                <p className="text-xs font-medium text-red-600">
-                  Complete the required field to continue.
-                </p>
+                <Alert tone="error">
+                  {formError}
+                </Alert>
               )
               : null}
           </ConfirmDialog>

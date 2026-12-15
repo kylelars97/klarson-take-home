@@ -1,0 +1,1363 @@
+{
+  "id": "1004afd1-caf8-4581-9129-df49b98c5d27",
+  "prevId": "d7c5ef77-087e-4db9-a558-8fe7b52b731f",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.aircraft": {
+      "name": "aircraft",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "tail_number": {
+          "name": "tail_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lifecycle": {
+          "name": "lifecycle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "aircraft_tail_number_key": {
+          "name": "aircraft_tail_number_key",
+          "columns": [
+            {
+              "expression": "tail_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "aircraft_lifecycle_type_idx": {
+          "name": "aircraft_lifecycle_type_idx",
+          "columns": [
+            {
+              "expression": "lifecycle",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "aircraft_insert": {
+          "name": "aircraft_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "aircraft_update": {
+          "name": "aircraft_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "aircraft_tail_number_uppercase": {
+          "name": "aircraft_tail_number_uppercase",
+          "value": "\"aircraft\".\"tail_number\" = upper(\"aircraft\".\"tail_number\")"
+        },
+        "aircraft_type_valid": {
+          "name": "aircraft_type_valid",
+          "value": "\"aircraft\".\"type\" IN ('helicopter', 'jet', 'turboprop')"
+        },
+        "aircraft_lifecycle_valid": {
+          "name": "aircraft_lifecycle_valid",
+          "value": "\"aircraft\".\"lifecycle\" IN ('active', 'retired')"
+        },
+        "aircraft_year_valid": {
+          "name": "aircraft_year_valid",
+          "value": "\"aircraft\".\"year\" > 1900 AND \"aircraft\".\"year\" <= EXTRACT(YEAR FROM CURRENT_DATE)::integer"
+        },
+        "aircraft_text_not_blank": {
+          "name": "aircraft_text_not_blank",
+          "value": "length(trim(\"aircraft\".\"make\")) > 0 AND length(trim(\"aircraft\".\"model\")) > 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.aircraft_events": {
+      "name": "aircraft_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "aircraft_id": {
+          "name": "aircraft_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "aircraft_events_aircraft_created_idx": {
+          "name": "aircraft_events_aircraft_created_idx",
+          "columns": [
+            {
+              "expression": "aircraft_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "aircraft_events_aircraft_id_aircraft_id_fk": {
+          "name": "aircraft_events_aircraft_id_aircraft_id_fk",
+          "tableFrom": "aircraft_events",
+          "tableTo": "aircraft",
+          "columnsFrom": [
+            "aircraft_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "aircraft_events_actor_id_people_id_fk": {
+          "name": "aircraft_events_actor_id_people_id_fk",
+          "tableFrom": "aircraft_events",
+          "tableTo": "people",
+          "columnsFrom": [
+            "actor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "aircraft_events_insert": {
+          "name": "aircraft_events_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_service_manager"
+          ],
+          "withCheck": "\"aircraft_events\".\"actor_id\" = NULLIF(current_setting('app.actor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.issue_assignments": {
+      "name": "issue_assignments",
+      "schema": "",
+      "columns": {
+        "issue_id": {
+          "name": "issue_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mechanic_id": {
+          "name": "mechanic_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_by": {
+          "name": "assigned_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_at": {
+          "name": "assigned_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "issue_assignments_mechanic_idx": {
+          "name": "issue_assignments_mechanic_idx",
+          "columns": [
+            {
+              "expression": "mechanic_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "issue_assignments_issue_id_issues_id_fk": {
+          "name": "issue_assignments_issue_id_issues_id_fk",
+          "tableFrom": "issue_assignments",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "issue_assignments_mechanic_id_people_id_fk": {
+          "name": "issue_assignments_mechanic_id_people_id_fk",
+          "tableFrom": "issue_assignments",
+          "tableTo": "people",
+          "columnsFrom": [
+            "mechanic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "issue_assignments_assigned_by_people_id_fk": {
+          "name": "issue_assignments_assigned_by_people_id_fk",
+          "tableFrom": "issue_assignments",
+          "tableTo": "people",
+          "columnsFrom": [
+            "assigned_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "issue_assignments_issue_id_mechanic_id_pk": {
+          "name": "issue_assignments_issue_id_mechanic_id_pk",
+          "columns": [
+            "issue_id",
+            "mechanic_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "crud-app_service_manager-policy-insert": {
+          "name": "crud-app_service_manager-policy-insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-update": {
+          "name": "crud-app_service_manager-policy-update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-delete": {
+          "name": "crud-app_service_manager-policy-delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.issue_events": {
+      "name": "issue_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "issue_id": {
+          "name": "issue_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "issue_events_issue_created_idx": {
+          "name": "issue_events_issue_created_idx",
+          "columns": [
+            {
+              "expression": "issue_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "issue_events_issue_id_issues_id_fk": {
+          "name": "issue_events_issue_id_issues_id_fk",
+          "tableFrom": "issue_events",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "issue_events_actor_id_people_id_fk": {
+          "name": "issue_events_actor_id_people_id_fk",
+          "tableFrom": "issue_events",
+          "tableTo": "people",
+          "columnsFrom": [
+            "actor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "issue_events_insert": {
+          "name": "issue_events_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_service_manager"
+          ],
+          "withCheck": "\"issue_events\".\"actor_id\" = NULLIF(current_setting('app.actor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.issues": {
+      "name": "issues",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "aircraft_id": {
+          "name": "aircraft_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reporter_id": {
+          "name": "reporter_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "component": {
+          "name": "component",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "severity": {
+          "name": "severity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'reported'"
+        },
+        "observed_at": {
+          "name": "observed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schedule_start": {
+          "name": "schedule_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "schedule_end": {
+          "name": "schedule_end",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancellation_reason": {
+          "name": "cancellation_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "issues_aircraft_created_idx": {
+          "name": "issues_aircraft_created_idx",
+          "columns": [
+            {
+              "expression": "aircraft_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "issues_status_severity_observed_idx": {
+          "name": "issues_status_severity_observed_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "severity",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "observed_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "issues_schedule_start_idx": {
+          "name": "issues_schedule_start_idx",
+          "columns": [
+            {
+              "expression": "schedule_start",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "issues_aircraft_id_aircraft_id_fk": {
+          "name": "issues_aircraft_id_aircraft_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "aircraft",
+          "columnsFrom": [
+            "aircraft_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "issues_reporter_id_people_id_fk": {
+          "name": "issues_reporter_id_people_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "people",
+          "columnsFrom": [
+            "reporter_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "issues_insert": {
+          "name": "issues_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_service_manager"
+          ],
+          "withCheck": "\"issues\".\"reporter_id\" = NULLIF(current_setting('app.actor_id', true), '')::uuid"
+        },
+        "issues_manager_update": {
+          "name": "issues_manager_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "issues_mechanic_update": {
+          "name": "issues_mechanic_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_mechanic"
+          ],
+          "using": "\"issues\".\"status\" = 'in_progress' OR (\"issues\".\"status\" IN ('reported', 'scheduled') AND EXISTS (SELECT 1 FROM issue_assignments assignment WHERE assignment.issue_id = \"issues\".\"id\" AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid))",
+          "withCheck": "\"issues\".\"status\" = 'resolved' OR (\"issues\".\"status\" IN ('reported', 'scheduled', 'in_progress') AND EXISTS (SELECT 1 FROM issue_assignments assignment WHERE assignment.issue_id = \"issues\".\"id\" AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid))"
+        }
+      },
+      "checkConstraints": {
+        "issues_text_not_blank": {
+          "name": "issues_text_not_blank",
+          "value": "length(trim(\"issues\".\"title\")) > 0 AND length(trim(\"issues\".\"description\")) > 0"
+        },
+        "issues_severity_valid": {
+          "name": "issues_severity_valid",
+          "value": "\"issues\".\"severity\" IN ('low', 'medium', 'high')"
+        },
+        "issues_status_valid": {
+          "name": "issues_status_valid",
+          "value": "\"issues\".\"status\" IN ('reported', 'scheduled', 'in_progress', 'resolved', 'cancelled')"
+        },
+        "issues_schedule_pair": {
+          "name": "issues_schedule_pair",
+          "value": "(\"issues\".\"schedule_start\" IS NULL AND \"issues\".\"schedule_end\" IS NULL) OR (\"issues\".\"schedule_start\" IS NOT NULL AND \"issues\".\"schedule_end\" IS NOT NULL AND \"issues\".\"schedule_end\" > \"issues\".\"schedule_start\")"
+        },
+        "issues_status_schedule": {
+          "name": "issues_status_schedule",
+          "value": "(\"issues\".\"status\" = 'reported' AND \"issues\".\"schedule_start\" IS NULL) OR (\"issues\".\"status\" IN ('scheduled', 'in_progress', 'resolved') AND \"issues\".\"schedule_start\" IS NOT NULL) OR \"issues\".\"status\" = 'cancelled'"
+        },
+        "issues_cancellation_reason": {
+          "name": "issues_cancellation_reason",
+          "value": "(\"issues\".\"status\" = 'cancelled' AND \"issues\".\"cancellation_reason\" IS NOT NULL AND length(trim(\"issues\".\"cancellation_reason\")) > 0) OR (\"issues\".\"status\" <> 'cancelled' AND \"issues\".\"cancellation_reason\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.people": {
+      "name": "people",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "people_role_active_idx": {
+          "name": "people_role_active_idx",
+          "columns": [
+            {
+              "expression": "role",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "people_insert": {
+          "name": "people_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "people_update": {
+          "name": "people_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "people_name_not_blank": {
+          "name": "people_name_not_blank",
+          "value": "length(trim(\"people\".\"name\")) > 0"
+        },
+        "people_role_valid": {
+          "name": "people_role_valid",
+          "value": "\"people\".\"role\" IN ('pilot', 'mechanic', 'service_manager')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.replaced_parts": {
+      "name": "replaced_parts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "service_record_id": {
+          "name": "service_record_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "part_name": {
+          "name": "part_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "part_number": {
+          "name": "part_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "old_serial_number": {
+          "name": "old_serial_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "new_serial_number": {
+          "name": "new_serial_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "replaced_parts_record_created_idx": {
+          "name": "replaced_parts_record_created_idx",
+          "columns": [
+            {
+              "expression": "service_record_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "replaced_parts_service_record_id_service_records_id_fk": {
+          "name": "replaced_parts_service_record_id_service_records_id_fk",
+          "tableFrom": "replaced_parts",
+          "tableTo": "service_records",
+          "columnsFrom": [
+            "service_record_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "crud-app_service_manager-policy-insert": {
+          "name": "crud-app_service_manager-policy-insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-update": {
+          "name": "crud-app_service_manager-policy-update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-delete": {
+          "name": "crud-app_service_manager-policy-delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "crud-app_mechanic-policy-insert": {
+          "name": "crud-app_mechanic-policy-insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_mechanic"
+          ],
+          "withCheck": "EXISTS (SELECT 1 FROM service_records record JOIN issues issue ON issue.id = record.issue_id JOIN issue_assignments assignment ON assignment.issue_id = issue.id WHERE record.id = \"replaced_parts\".\"service_record_id\" AND record.status = 'draft' AND issue.status = 'in_progress' AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid)"
+        },
+        "crud-app_mechanic-policy-update": {
+          "name": "crud-app_mechanic-policy-update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_mechanic"
+          ],
+          "using": "EXISTS (SELECT 1 FROM service_records record JOIN issues issue ON issue.id = record.issue_id JOIN issue_assignments assignment ON assignment.issue_id = issue.id WHERE record.id = \"replaced_parts\".\"service_record_id\" AND record.status = 'draft' AND issue.status = 'in_progress' AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid)",
+          "withCheck": "EXISTS (SELECT 1 FROM service_records record JOIN issues issue ON issue.id = record.issue_id JOIN issue_assignments assignment ON assignment.issue_id = issue.id WHERE record.id = \"replaced_parts\".\"service_record_id\" AND record.status = 'draft' AND issue.status = 'in_progress' AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid)"
+        },
+        "crud-app_mechanic-policy-delete": {
+          "name": "crud-app_mechanic-policy-delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "app_mechanic"
+          ],
+          "using": "EXISTS (SELECT 1 FROM service_records record JOIN issues issue ON issue.id = record.issue_id JOIN issue_assignments assignment ON assignment.issue_id = issue.id WHERE record.id = \"replaced_parts\".\"service_record_id\" AND record.status = 'draft' AND issue.status = 'in_progress' AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {
+        "replaced_parts_fields_not_blank": {
+          "name": "replaced_parts_fields_not_blank",
+          "value": "length(trim(\"replaced_parts\".\"part_name\")) > 0 AND length(trim(\"replaced_parts\".\"part_number\")) > 0 AND length(trim(\"replaced_parts\".\"old_serial_number\")) > 0 AND length(trim(\"replaced_parts\".\"new_serial_number\")) > 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.service_records": {
+      "name": "service_records",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "issue_id": {
+          "name": "issue_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cycle_number": {
+          "name": "cycle_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "work_summary": {
+          "name": "work_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "started_by": {
+          "name": "started_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "completed_by": {
+          "name": "completed_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "finalized_at": {
+          "name": "finalized_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "service_records_issue_cycle_key": {
+          "name": "service_records_issue_cycle_key",
+          "columns": [
+            {
+              "expression": "issue_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cycle_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_records_one_draft_key": {
+          "name": "service_records_one_draft_key",
+          "columns": [
+            {
+              "expression": "issue_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"service_records\".\"status\" = 'draft'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_records_issue_started_idx": {
+          "name": "service_records_issue_started_idx",
+          "columns": [
+            {
+              "expression": "issue_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "started_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "service_records_issue_id_issues_id_fk": {
+          "name": "service_records_issue_id_issues_id_fk",
+          "tableFrom": "service_records",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "service_records_started_by_people_id_fk": {
+          "name": "service_records_started_by_people_id_fk",
+          "tableFrom": "service_records",
+          "tableTo": "people",
+          "columnsFrom": [
+            "started_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "service_records_completed_by_people_id_fk": {
+          "name": "service_records_completed_by_people_id_fk",
+          "tableFrom": "service_records",
+          "tableTo": "people",
+          "columnsFrom": [
+            "completed_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select": {
+          "name": "crud-app_readonly-app_pilot-app_mechanic-app_service_manager-policy-select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "app_mechanic",
+            "app_pilot",
+            "app_readonly",
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "service_records_insert": {
+          "name": "service_records_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_mechanic",
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-insert": {
+          "name": "crud-app_service_manager-policy-insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "app_service_manager"
+          ],
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-update": {
+          "name": "crud-app_service_manager-policy-update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true",
+          "withCheck": "true"
+        },
+        "crud-app_service_manager-policy-delete": {
+          "name": "crud-app_service_manager-policy-delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "app_service_manager"
+          ],
+          "using": "true"
+        },
+        "service_records_mechanic_update": {
+          "name": "service_records_mechanic_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "app_mechanic"
+          ],
+          "using": "\"service_records\".\"status\" = 'draft' AND EXISTS (SELECT 1 FROM issues issue WHERE issue.id = \"service_records\".\"issue_id\" AND issue.status = 'in_progress')",
+          "withCheck": "\"service_records\".\"status\" = 'final' OR EXISTS (SELECT 1 FROM issue_assignments assignment WHERE assignment.issue_id = \"service_records\".\"issue_id\" AND assignment.mechanic_id = NULLIF(current_setting('app.actor_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {
+        "service_records_cycle_positive": {
+          "name": "service_records_cycle_positive",
+          "value": "\"service_records\".\"cycle_number\" > 0"
+        },
+        "service_records_status_valid": {
+          "name": "service_records_status_valid",
+          "value": "\"service_records\".\"status\" IN ('draft', 'final')"
+        },
+        "service_records_final_complete": {
+          "name": "service_records_final_complete",
+          "value": "(\"service_records\".\"status\" = 'draft' AND \"service_records\".\"completed_by\" IS NULL AND \"service_records\".\"finalized_at\" IS NULL) OR (\"service_records\".\"status\" = 'final' AND \"service_records\".\"completed_by\" IS NOT NULL AND \"service_records\".\"finalized_at\" IS NOT NULL AND length(trim(\"service_records\".\"work_summary\")) > 0)"
+        }
+      },
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -71,7 +71,7 @@ Deno.test("high-severity report moves through repair, resolution, reopen, and ca
     const resolved = await readJson<IssueDto>(
       await application.app.request(
         `/api/issues/${issue.id}/resolve`,
-        roleRequest("POST", "service_manager", {
+        roleRequest("POST", "mechanic", {
           workSummary: "Replaced cockpit window and completed pressurization check.",
         }),
       ),

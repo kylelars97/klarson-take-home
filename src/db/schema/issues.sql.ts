@@ -81,6 +81,8 @@ export const issues = pgTable(
       to: mechanicRole,
       using:
         sql`${table.status} = 'in_progress' OR (${table.status} IN ('reported', 'scheduled') AND EXISTS (SELECT 1 FROM issue_assignments assignment WHERE assignment.issue_id = ${table.id} AND assignment.mechanic_id = ${actorId}))`,
+      withCheck:
+        sql`${table.status} = 'resolved' OR (${table.status} IN ('reported', 'scheduled', 'in_progress') AND EXISTS (SELECT 1 FROM issue_assignments assignment WHERE assignment.issue_id = ${table.id} AND assignment.mechanic_id = ${actorId}))`,
     }),
   ],
 ).enableRLS();

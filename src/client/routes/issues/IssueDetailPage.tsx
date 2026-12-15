@@ -31,8 +31,8 @@ export function IssueDetailPage() {
   }
 
   const { issue, serviceRecords, events } = query.data;
-  const draftSummary = serviceRecords.find((record) => record.status === "draft")?.workSummary ??
-    "";
+  const draft = serviceRecords.find((record) => record.status === "draft");
+  const draftSummary = draft?.workSummary ?? "";
 
   return (
     <div>
@@ -81,6 +81,7 @@ export function IssueDetailPage() {
             issue={issue}
             personId={profile.person.id}
             draftSummary={draftSummary}
+            hasDraft={draft !== undefined}
           />
           <IssueSchedulePanel issue={issue} />
           <IssueAssignmentsPanel issue={issue} />
