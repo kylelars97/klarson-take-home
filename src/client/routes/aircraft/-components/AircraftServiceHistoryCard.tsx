@@ -14,21 +14,23 @@ export function AircraftServiceHistoryCard({
   serviceRecords,
   issues,
 }: AircraftServiceHistoryCardProps) {
+  const finalizedRecords = serviceRecords.filter((record) => record.status === "final");
+
   return (
     <SectionCard
       title="Service history"
-      description="Finalized and draft service records for this aircraft."
+      description="Finalized service records for this aircraft."
     >
-      {serviceRecords.length === 0
+      {finalizedRecords.length === 0
         ? (
           <EmptyState
-            title="No service records"
-            description="Starting an issue repair creates a service record."
+            title="No finalized service records"
+            description="Resolved issues with a finalized repair will appear here."
           />
         )
         : (
           <div className="space-y-3">
-            {serviceRecords.map((record) => (
+            {finalizedRecords.map((record) => (
               <div key={record.id}>
                 <IssueLink record={record} issues={issues} />
                 <ServiceRecordCard record={record} />
@@ -43,17 +45,14 @@ export function AircraftServiceHistoryCard({
 function IssueLink({ record, issues }: { record: ServiceRecordDto; issues: IssueDto[] }) {
   const issue = issues.find((item) => item.id === record.issueId);
   return (
-    <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
-      <span>
-        Issue:{" "}
-        <Link
-          to={`/issues/${record.issueId}`}
-          className="font-medium text-blue-700 hover:text-blue-800"
-        >
-          {issue?.title ?? record.issueId}
-        </Link>
-      </span>
-      <span>Cycle {record.cycleNumber}</span>
+    <div className="mb-1 text-xs text-slate-500">
+      Issue:{" "}
+      <Link
+        to={`/issues/${record.issueId}`}
+        className="font-medium text-blue-700 hover:text-blue-800"
+      >
+        {issue?.title ?? record.issueId}
+      </Link>
     </div>
   );
 }

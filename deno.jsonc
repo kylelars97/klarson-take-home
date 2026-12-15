@@ -35,8 +35,8 @@
   },
   "tasks": {
     "check": "deno check src/ tests/ && deno fmt --check && deno lint",
-    "test": "LOG_LEVEL=DEBUG deno test --allow-all --check --trace-ops --trace-leaks tests/",
-    "test:quiet": "LOG_LEVEL=OFF deno test --allow-all --check --quiet --trace-ops --trace-leaks tests/",
+    "test": "deno run --allow-all tests/run-tests.ts",
+    "test::quiet": "deno run --allow-all tests/run-tests.ts quiet",
     "db:generate": "deno run --allow-all npm:drizzle-kit@^0.31.0 generate --config src/db/drizzle.config.ts",
     "migrate": "deno run --allow-all npm:drizzle-kit@^0.31.0 migrate --config src/db/drizzle.config.ts && deno run --allow-all src/db/grants.ts",
     "db:seed": "deno run --allow-all src/db/seed.ts",

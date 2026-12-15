@@ -15,7 +15,7 @@ export function OperationalNotesCard() {
         </li>
         <li className="flex gap-2">
           <ClipboardList className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden="true" />
-          Retirement requires every issue to be resolved or cancelled.
+          Retiring preserves open issues so they remain visible if the aircraft returns to service.
         </li>
       </ul>
     </SectionCard>

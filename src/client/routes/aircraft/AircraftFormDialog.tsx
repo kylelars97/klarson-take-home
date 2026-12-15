@@ -91,7 +91,7 @@ export function AircraftFormDialog({ open, aircraft, onClose }: AircraftFormDial
       open={open}
       title={aircraft ? `Edit ${aircraft.tailNumber}` : "Add aircraft"}
       description={aircraft
-        ? "Update fleet details. Retirement is guarded while unresolved issues remain."
+        ? "Update fleet details. Open issues remain on the aircraft if it is retired."
         : "Register an aircraft in the operating fleet."}
       onClose={onClose}
       size="md"
@@ -163,7 +163,7 @@ export function AircraftFormDialog({ open, aircraft, onClose }: AircraftFormDial
             <Field
               label="Lifecycle"
               htmlFor="aircraft-lifecycle"
-              hint="Retiring is blocked while the aircraft has unresolved issues."
+              hint="Retiring preserves open issues for review if the aircraft is reactivated."
             >
               <Select
                 id="aircraft-lifecycle"

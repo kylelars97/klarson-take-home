@@ -52,7 +52,8 @@ export function AircraftDetailPage() {
   const lifecycleConfig = lifecycleAction === "retired"
     ? {
       title: "Retire this aircraft?",
-      description: "Retired aircraft leave the operating fleet. History is preserved.",
+      description:
+        "Retired aircraft leave the operating fleet. Open issues stay on its record and remain available if it is reactivated.",
       confirmLabel: "Retire aircraft",
       tone: "danger" as const,
     }
@@ -157,9 +158,9 @@ export function AircraftDetailPage() {
             {lifecycleAction === "retired" && aircraft.openIssueCount > 0
               ? (
                 <Alert tone="warning">
-                  This aircraft still has {aircraft.openIssueCount}{" "}
-                  unresolved issue{aircraft.openIssueCount === 1 ? "" : "s"}. Retirement will be
-                  rejected until they are resolved or cancelled.
+                  This aircraft has {aircraft.openIssueCount}{" "}
+                  unresolved issue{aircraft.openIssueCount === 1 ? "" : "s"}. They will remain open
+                  on the retired aircraft and will still be visible if it is reactivated.
                 </Alert>
               )
               : null}

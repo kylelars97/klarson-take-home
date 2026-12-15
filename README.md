@@ -87,7 +87,8 @@ John starts with the **service manager** acting role.
    a mechanic, only assigned issues can be started and edited.
 
 Also try cancelling an unresolved issue with a reason, reopening a resolved issue for a new repair
-cycle, or retiring an aircraft. Retirement is blocked while unresolved issues remain.
+cycle, or retiring an aircraft. Retirement preserves its open issues so they remain visible if the
+aircraft is reactivated.
 
 ## Development commands
 
@@ -96,7 +97,7 @@ Run these from the repository root with Deno installed:
 ```sh
 deno task check        # type-check, format check, lint
 deno task test         # tests with debug logging
-deno task test:quiet   # tests with diagnostics suppressed
+deno task test::quiet  # tests with diagnostics suppressed
 deno task db:generate  # generate a migration from the Drizzle schema
 deno task migrate      # apply migrations and runtime grants
 deno task db:seed      # insert idempotent demo data
@@ -109,17 +110,10 @@ Never edit files under `src/db/migrations/`; change the schema and generate a mi
 
 ## Tests
 
-Tests use a real PostgreSQL database with migrations, grants, and seed data applied. With the clean
-Compose stack running, set the connection strings and run:
-
-```sh
-export DATABASE_URL=postgres://maintenance_app:maintenance_app_demo@localhost:5432/aircraft_maintenance
-export MIGRATION_DATABASE_URL=postgres://maintenance_admin:maintenance_admin_demo@localhost:5432/aircraft_maintenance
-deno task test:quiet
-```
-
-Tests mutate the demo database. Reset afterward with `deno task eph:down` or the Docker Compose
-`down --volumes` command above.
+`deno task test` and `deno task test::quiet` start an isolated PostgreSQL container, apply
+migrations and seed data, run the suite, and remove the container. Docker must be running. To use an
+existing database instead, set both `DATABASE_URL` and `MIGRATION_DATABASE_URL`; tests mutate that
+database.
 
 ## Architecture
 

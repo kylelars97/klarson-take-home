@@ -12,7 +12,7 @@ import type { EventType } from "../../models/events.ts";
 import type { JsonValue } from "@std/json/types";
 import type { PageQuery, Paginated } from "../../models/pagination.ts";
 import { type PersistenceContext, UNIT_OF_WORK, type UnitOfWork } from "../libs/database.ts";
-import { NotFoundError, RetirementBlockedError, UniqueConflictError } from "../libs/errors.ts";
+import { NotFoundError, UniqueConflictError } from "../libs/errors.ts";
 import {
   AIRCRAFT_REPOSITORY,
   type AircraftChanges,
@@ -100,13 +100,6 @@ export class AircraftService implements AircraftServiceContract {
       if (!current) throw new NotFoundError("Aircraft was not found.");
       const changes = mergeChanges(current, input);
       await this.assertTailAvailable(context, changes.tailNumber, id);
-      if (changes.lifecycle === "retired" && current.lifecycle !== "retired") {
-        if (await this.aircraft.hasUnresolvedIssues(context, id)) {
-          throw new RetirementBlockedError(
-            "Resolve or cancel all issues before retiring this aircraft.",
-          );
-        }
-      }
       const updated = await this.aircraft.update(context, id, changes);
       if (!updated) throw new NotFoundError("Aircraft was not found.");
       await this.aircraft.appendEvent(

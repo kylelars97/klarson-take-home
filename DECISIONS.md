@@ -68,7 +68,9 @@ assigned. People administration is manager-only in the UI.
 
 - No hard deletion. Aircraft can be retired and reactivated; people are deactivated.
 - Aircraft store a unique, normalized tail number, type, make, model, year, and lifecycle.
-- Retirement is blocked by unresolved issues. Retired aircraft cannot receive new reports.
+- Retirement is allowed with open issues. They remain on the aircraft record and are available if it
+  is reactivated, so prior problems are visible before returning it to service. Retired aircraft
+  cannot receive new reports.
 - Aircraft tail-number and lifecycle changes are recorded for audit and service-history purposes.
 
 ### What is recorded for a completed repair?

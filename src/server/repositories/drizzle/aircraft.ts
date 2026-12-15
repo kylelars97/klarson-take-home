@@ -83,19 +83,6 @@ export class DrizzleAircraftRepository implements AircraftRepository {
     return updated ? this.find(context, updated.id) : null;
   }
 
-  async hasUnresolvedIssues(context: PersistenceContext, id: string): Promise<boolean> {
-    const [row] = await context.tx
-      .select({ count: sql<number>`count(*)`.mapWith(Number) })
-      .from(issues)
-      .where(
-        and(
-          eq(issues.aircraftId, id),
-          sql`${issues.status} IN ('reported', 'scheduled', 'in_progress')`,
-        ),
-      );
-    return (row?.count ?? 0) > 0;
-  }
-
   async listEvents(context: PersistenceContext, id: string): Promise<EventDto[]> {
     const rows = await context.tx
       .select({

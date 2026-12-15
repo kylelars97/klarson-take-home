@@ -1,7 +1,31 @@
+import { ChevronDown } from "lucide-react";
 import type { EventDto } from "../../models/events.ts";
 import { eventTypeLabel } from "../libs/labels.ts";
 import { formatDateTime, formatJson } from "../libs/format.ts";
 import { cn } from "../libs/cn.ts";
+
+export function CollapsibleEventTimeline(
+  { events, emptyLabel, label = "Show audit events" }: {
+    events: EventDto[];
+    emptyLabel: string;
+    label?: string;
+  },
+) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md text-sm font-medium text-slate-700 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+        <span>{label} ({events.length})</span>
+        <ChevronDown
+          className="size-4 text-slate-400 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="mt-3">
+        <EventTimeline events={events} emptyLabel={emptyLabel} />
+      </div>
+    </details>
+  );
+}
 
 export function EventTimeline({ events, emptyLabel }: { events: EventDto[]; emptyLabel: string }) {
   if (events.length === 0) {

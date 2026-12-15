@@ -32,12 +32,6 @@ export class InvalidTransitionError extends DomainError {
   }
 }
 
-export class RetirementBlockedError extends DomainError {
-  constructor(message: string) {
-    super(message);
-  }
-}
-
 export class UniqueConflictError extends DomainError {
   constructor(message: string) {
     super(message);

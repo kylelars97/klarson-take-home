@@ -10,15 +10,15 @@ not introduce application code before the design has been planned and agreed.
 Run commands from the repository root. The configured workflows expect the directory structure below
 to exist.
 
-| Command                 | Purpose                                                                                 |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| `deno task check`       | Recursively type-check `src/` and `tests/`, check formatting, then lint.                |
-| `deno task test`        | Run all tests with type checking, resource-sanitizer checks, and debug logging enabled. |
-| `deno task test:quiet`  | Run the same tests with Deno diagnostics and application logging suppressed.            |
-| `deno task db:generate` | Generate Drizzle migrations from the declarative schema.                                |
-| `deno task migrate`     | Apply generated Drizzle migrations using `src/db/drizzle.config.ts`.                    |
-| `deno task eph`         | Build and start the ephemeral PostgreSQL and application containers.                    |
-| `deno task eph:down`    | Stop the ephemeral environment and remove its volumes.                                  |
+| Command                 | Purpose                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `deno task check`       | Recursively type-check `src/` and `tests/`, check formatting, then lint.                                     |
+| `deno task test`        | Start an isolated PostgreSQL database, apply migrations and seed data, and run all tests with debug logging. |
+| `deno task test::quiet` | Run the same tests with Deno diagnostics and application logging suppressed.                                 |
+| `deno task db:generate` | Generate Drizzle migrations from the declarative schema.                                                     |
+| `deno task migrate`     | Apply generated Drizzle migrations using `src/db/drizzle.config.ts`.                                         |
+| `deno task eph`         | Build and start the ephemeral PostgreSQL and application containers.                                         |
+| `deno task eph:down`    | Stop the ephemeral environment and remove its volumes.                                                       |
 
 The test logging bootstrap must honor `LOG_LEVEL=DEBUG` and `LOG_LEVEL=OFF`. `OFF` means disabling
 log handlers; Deno's `--quiet` flag alone does not suppress application loggers. Do not weaken type
@@ -242,7 +242,7 @@ coverage.
   of execution order, and safe to run together.
 - Keep fixtures and helpers shared when they reduce real duplication. Do not mock so deeply that
   tests only validate their own setup.
-- Run `deno task test` when logs aid diagnosis and `deno task test:quiet` for normal quiet
+- Run `deno task test` when logs aid diagnosis and `deno task test::quiet` for normal quiet
   execution. Run `deno task check` after changes.
 
 ## Infrastructure

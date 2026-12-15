@@ -21,7 +21,9 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog.tsx";
 
 type ActionKind = "start" | "cancel" | "reopen" | "resolve";
 
-export function IssueActions({ issue, personId }: { issue: IssueDto; personId: string }) {
+export function IssueActions(
+  { issue, personId, draftSummary }: { issue: IssueDto; personId: string; draftSummary: string },
+) {
   const { actingRole } = useProfile();
   const queryClient = useQueryClient();
   const [action, setAction] = useState<ActionKind | null>(null);
@@ -50,6 +52,7 @@ export function IssueActions({ issue, personId }: { issue: IssueDto; personId: s
 
   function open(kind: ActionKind) {
     mutation.reset();
+    if (kind === "resolve") setSummary(draftSummary);
     setAction(kind);
   }
 
@@ -151,7 +154,7 @@ export function IssueActions({ issue, personId }: { issue: IssueDto; personId: s
                   label="Work summary"
                   htmlFor="resolve-summary"
                   required
-                  hint="This finalizes the current draft service record."
+                  hint="Preloaded from the draft record. This becomes the final work summary."
                 >
                   <Textarea
                     id="resolve-summary"

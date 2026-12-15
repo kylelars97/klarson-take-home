@@ -5,7 +5,7 @@ import { useProfile } from "../../libs/ProfileContext.tsx";
 import { PageHeader } from "../../components/ui/PageHeader.tsx";
 import { ErrorState, LoadingState } from "../../components/ui/States.tsx";
 import { SectionCard } from "../../components/ui/Card.tsx";
-import { EventTimeline } from "../../components/EventTimeline.tsx";
+import { CollapsibleEventTimeline } from "../../components/EventTimeline.tsx";
 import { IssueSummaryCard } from "./IssueSummaryCard.tsx";
 import { IssueEditPanel } from "./IssueEditPanel.tsx";
 import { IssueSchedulePanel } from "./IssueSchedulePanel.tsx";
@@ -31,6 +31,8 @@ export function IssueDetailPage() {
   }
 
   const { issue, serviceRecords, events } = query.data;
+  const draftSummary = serviceRecords.find((record) => record.status === "draft")?.workSummary ??
+    "";
 
   return (
     <div>
@@ -67,11 +69,19 @@ export function IssueDetailPage() {
             title="Audit timeline"
             description="Every issue and repair mutation, oldest first."
           >
-            <EventTimeline events={events} emptyLabel="No audit events recorded for this issue." />
+            <CollapsibleEventTimeline
+              events={events}
+              emptyLabel="No audit events recorded for this issue."
+              label="Show audit timeline"
+            />
           </SectionCard>
         </div>
         <aside className="space-y-4">
-          <IssueActions issue={issue} personId={profile.person.id} />
+          <IssueActions
+            issue={issue}
+            personId={profile.person.id}
+            draftSummary={draftSummary}
+          />
           <IssueSchedulePanel issue={issue} />
           <IssueAssignmentsPanel issue={issue} />
         </aside>

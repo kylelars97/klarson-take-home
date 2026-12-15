@@ -35,7 +35,7 @@ export interface AircraftRepository {
     id: string,
     changes: AircraftChanges,
   ): Promise<AircraftDto | null>;
-  hasUnresolvedIssues(context: PersistenceContext, id: string): Promise<boolean>;
+
   listEvents(context: PersistenceContext, id: string): Promise<EventDto[]>;
   appendEvent(
     context: PersistenceContext,

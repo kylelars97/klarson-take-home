@@ -5,7 +5,6 @@ import {
   InvalidTransitionError,
   isDomainError,
   NotFoundError as NotFoundDomainError,
-  RetirementBlockedError,
   UniqueConflictError,
   ValidationError,
 } from "./errors.ts";
@@ -81,9 +80,7 @@ function translateDomainError(error: DomainError): HttpError {
   if (error instanceof InvalidTransitionError) {
     return new ConflictHttpError("INVALID_TRANSITION", error.message);
   }
-  if (error instanceof RetirementBlockedError) {
-    return new ConflictHttpError("RETIREMENT_BLOCKED", error.message);
-  }
+
   if (error instanceof UniqueConflictError) {
     return new ConflictHttpError("UNIQUE_CONFLICT", error.message);
   }
